@@ -10,12 +10,12 @@ The agreement in `app/models/nda_document.rb` is based on the Hack Club Contribu
 
 ## Stack
 
-- Ruby 3.4.12 (`/.ruby-version`), Rails 8.1, Minitest
+- Ruby 3.4.13 (`/.ruby-version`), Rails 8.1, Minitest
 - PostgreSQL 18
 - Vite + vanilla JS/CSS via `vite_rails` (no React, no importmap, no Tailwind in the frontend pipeline)
 - `countries` gem for the ISO 3166-1 list; Twemoji flag SVGs vendored, not installed from npm
 - Prawn for PDF generation, in pure Ruby with the built-in Type 1 faces (no browser, no `wkhtmltopdf`)
-- Bun 1.4.2 for all JavaScript (`packageManager` in `package.json`, lockfile is `bun.lock`)
+- Bun 1.4.5 for all JavaScript (`packageManager` in `package.json`, lockfile is `bun.lock`)
 - Active Storage (disk in development, Cloudflare R2 with SSE-C in production)
 - Airtable holds the old signing system's NDA records and stays the shared source of truth (`AIRTABLE_TOKEN`, `AIRTABLE_BASE_ID`, `AIRTABLE_TABLE_ID`)
 - Solid Queue for two recurring jobs (finished-job cleanup and the hourly Airtable cache refresh), with its tables in the primary database and its supervisor inside Puma (`SOLID_QUEUE_IN_PUMA`). No Solid Cache or Solid Cable; production caches in-process.
@@ -219,5 +219,5 @@ Other rules:
 
 - Do not commit secrets, NDA PDFs of real people, or production credentials.
 - Do not “fix” the legal text without a version bump and an explicit request.
-- Do not replace Bun with npm/yarn, Ruby 3.4.12 with another series, or Postgres 18 with another major.
+- Do not replace Bun with npm/yarn, Ruby 3.4.13 with another series, or Postgres 18 with another major.
 - Do not add a second source of agent instructions. Edit this file; `CLAUDE.md` is a symlink to it.
