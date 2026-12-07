@@ -181,8 +181,22 @@ class NdaSignaturesControllerSubmissionTest < ActionController::TestCase
     end
 
     assert_redirected_to nda_signature_path
-    assert_equal "Signed name must match the recipient's legal name", flash[:alert]
+    assert_equal "Signed name must match the legal name you entered (Ada Lovelace)", flash[:alert]
     assert_nil user.reload.city
+  end
+
+  test "matches the signed name when a legal name field has stray whitespace" do
+    assert_difference("NdaSignature.count", 1) do
+      post :create, params: {
+        accepted: "1",
+        identity_video: fixture_file_upload("pledge.webm", "video/webm"),
+        signed_name: "ada lovelace",
+        user: SIGNING_DETAILS.merge(legal_first_name: "Ada ", legal_last_name: " Lovelace")
+      }
+    end
+
+    assert_equal "Ada", users(:one).reload.legal_first_name
+    assert_equal "Lovelace", users(:one).legal_last_name
   end
 
   test "lets the signer discard a saved recording and retry" do

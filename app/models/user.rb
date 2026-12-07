@@ -7,6 +7,8 @@ class User < ApplicationRecord
   has_many :admin_actions, foreign_key: :admin_user_id, dependent: :restrict_with_exception,
     inverse_of: :admin_user
 
+  normalizes :legal_first_name, :legal_last_name, with: -> { _1.squish }
+
   validates :hack_club_identity_id, presence: true, uniqueness: true
   validates :slack_id, presence: true, uniqueness: true, format: { with: SLACK_ID_FORMAT }
   with_options if: :signing_details_present? do

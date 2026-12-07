@@ -66,8 +66,9 @@ class NdaSignature < ApplicationRecord
   end
 
   def signed_name_matches_recipient
-    return if signed_name.to_s.squish.casecmp?(user&.legal_name.to_s)
+    legal_name = user&.legal_name.to_s.squish
+    return if signed_name.to_s.squish.casecmp?(legal_name)
 
-    errors.add(:signed_name, "must match the recipient's legal name")
+    errors.add(:signed_name, "must match the legal name you entered (#{legal_name})")
   end
 end
