@@ -56,6 +56,9 @@ Tests need Postgres. They mock xAI (`XaiTranscription.call`) and do not call liv
 | `app/controllers/sessions_controller.rb` | OAuth start/callback/logout |
 | `app/controllers/nda_signatures_controller.rb` | Signer form + create |
 | `app/controllers/api/v1/nda_statuses_controller.rb` | Public status JSON |
+| `app/controllers/api/v1/badges_controller.rb` | shields.io endpoint badges for the README |
+| `app/models/api_request_day.rb` | Per-day count of status API requests, nothing else |
+| `lib/api_request_counter.rb` | Counts status requests in memory, flushed to `ApiRequestDay` every 15s and at exit |
 | `app/controllers/legacy_nda_imports_controller.rb` | Legacy NDA upload, pending state, email challenge |
 | `app/controllers/admin/legacy_nda_imports_controller.rb` | Review queue: approve or revoke an import |
 | `app/services/legacy_nda/pades_signature.rb` | PAdES/CMS verification against a pinned certificate |
@@ -110,6 +113,7 @@ Routes of interest:
 - `POST /legacy_nda_import/lookup`, `POST /legacy_nda_import/lookup_email`
 - `GET /admin/legacy_nda_imports`, `PATCH /admin/legacy_nda_imports/:id`
 - `GET /api/v1/nda_status/:slack_id`
+- `GET /api/v1/badges/ndas`, `GET /api/v1/badges/requests`
 
 ## Conventions
 
@@ -151,6 +155,12 @@ video, transcript, IP, user agent, envelope ID, certificate fingerprint, review 
 fields to this endpoint. Unknown IDs are `not_signed`; malformed Slack IDs (`User::SLACK_ID_FORMAT`) are HTTP 400.
 `signed_at` and `signature_type` appear only when `status` is `signed`; `nda_version` is always present.
 Only `approved` imports count as signed — `needs_review` reads as `not_signed`.
+
+The README badges (`GET /api/v1/badges/:name`) are the one other unauthenticated surface, and they return
+shields.io endpoint JSON holding a single aggregate number: distinct signer addresses across approved signatures
+and the Airtable cache, or status API requests in the last 7 days. `ApiRequestDay` stores one counter per day and
+nothing about the caller. The status endpoint only bumps an in-memory counter; keep database writes off that
+request path. Never add a badge that can be narrowed to one person, and never log identifiers there.
 
 Other rules:
 

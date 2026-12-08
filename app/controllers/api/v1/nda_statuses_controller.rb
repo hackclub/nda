@@ -1,4 +1,6 @@
 class Api::V1::NdaStatusesController < ApplicationController
+  before_action { ApiRequestCounter.increment }
+
   def show
     id = params[:slack_id].to_s
     return render_email_status(id) if id.include?("@")

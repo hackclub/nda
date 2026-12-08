@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_08_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -74,6 +74,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_08_180000) do
     t.datetime "updated_at", null: false
     t.index ["airtable_record_id"], name: "index_airtable_nda_records_on_airtable_record_id", unique: true
     t.index ["normalized_email", "signed_at"], name: "index_airtable_nda_records_on_normalized_email_and_signed_at"
+  end
+
+  create_table "api_request_days", force: :cascade do |t|
+    t.date "day", null: false
+    t.bigint "count", default: 0, null: false
+    t.index ["day"], name: "index_api_request_days_on_day", unique: true
   end
 
   create_table "legacy_nda_imports", force: :cascade do |t|

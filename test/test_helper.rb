@@ -3,6 +3,8 @@ require_relative "../config/environment"
 require "rails/test_help"
 require_relative "support/mail_stub"
 
+ApiRequestCounter.flush_interval = nil
+
 raise "Vite test asset build failed" unless ViteRuby.commands.build
 
 module ActiveSupport

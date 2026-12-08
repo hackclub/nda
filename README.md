@@ -1,5 +1,8 @@
 # nda
 
+[![NDAs tracked](https://img.shields.io/endpoint?url=https%3A%2F%2Fnda.hackclub.com%2Fapi%2Fv1%2Fbadges%2Fndas)](https://nda.hackclub.com)
+[![API requests in the last 7 days](https://img.shields.io/endpoint?url=https%3A%2F%2Fnda.hackclub.com%2Fapi%2Fv1%2Fbadges%2Frequests)](https://nda.hackclub.com/api/v1/docs)
+
 a proper nda system for Hack Clubbers, with a public API for checking if a user has signed the nda. this carries all the same legal weight as the previous nda, but is more privacy-conscious, easier to use, less prone to random bugs, and 1000x more open source.
 
 ## the stack

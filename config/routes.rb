@@ -43,6 +43,7 @@ Rails.application.routes.draw do
       get "docs", to: "docs#index", as: :docs
       get "nda_status/:slack_id", to: "nda_statuses#show", as: :nda_status,
         constraints: { slack_id: /[^\/]+/ }, format: false
+      get "badges/:name", to: "badges#show", as: :badge, constraints: { name: /ndas|requests/ }, format: false
     end
   end
 
