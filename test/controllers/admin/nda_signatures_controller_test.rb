@@ -103,4 +103,75 @@ class Admin::NdaSignaturesControllerTest < ActionController::TestCase
     end
     assert_equal "sync_airtable", AdminAction.last.action
   end
+
+  test "changes the co-signer email, sends a fresh link and retires the old one" do
+    signature = create_minor_signature_awaiting_cosigner
+    old_digest = signature.cosigner_token_digest
+
+    with_stubbed_mail do
+      post :change_cosigner_email, params: { id: signature.id, cosigner_email: " Guardian@Example.com ",
+                                             reason: "Member typed the wrong address" }
+    end
+
+    signature.reload
+    assert_equal "guardian@example.com", signature.cosigner_email
+    assert_predicate signature, :awaiting_cosigner?
+    assert_not_equal old_digest, signature.cosigner_token_digest
+    assert_equal [ "guardian@example.com" ], sent_mail_for(:cosign_request).map { _1[:to] }
+    action = AdminAction.last
+    assert_equal "change_cosigner_email", action.action
+    assert_equal "Member typed the wrong address", action.reason
+    assert_equal "parent@example.com", action.details["previous_cosigner_email"]
+    assert_equal "guardian@example.com", action.details["cosigner_email"]
+  end
+
+  test "does not change the co-signer email without a reason" do
+    signature = create_minor_signature_awaiting_cosigner
+
+    assert_no_difference("AdminAction.count") do
+      post :change_cosigner_email, params: { id: signature.id, cosigner_email: "guardian@example.com" }
+    end
+    assert_equal "parent@example.com", signature.reload.cosigner_email
+  end
+
+  test "refuses the member's own address or an invalid one as the co-signer email" do
+    signature = create_minor_signature_awaiting_cosigner
+
+    [ users(:one).email, "not-an-email" ].each do |email|
+      with_stubbed_mail do
+        assert_no_difference("AdminAction.count") do
+          post :change_cosigner_email, params: { id: signature.id, cosigner_email: email, reason: "Typo" }
+        end
+      end
+      assert_equal "parent@example.com", signature.reload.cosigner_email
+    end
+    assert_empty sent_mail_for(:cosign_request)
+  end
+
+  test "does not change the co-signer once the guardian has signed" do
+    signature = create_minor_signature_awaiting_cosigner
+    signature.update!(verification_state: "approved", cosigner_signed_name: "Byron Lovelace", cosigner_signed_at: Time.current)
+
+    assert_no_difference("AdminAction.count") do
+      post :change_cosigner_email, params: { id: signature.id, cosigner_email: "guardian@example.com", reason: "Typo" }
+    end
+    assert_equal "parent@example.com", signature.reload.cosigner_email
+  end
+
+  private
+
+  def create_minor_signature_awaiting_cosigner
+    user = users(:one)
+    user.update!(SIGNING_DETAILS.merge(birthdate: Date.new(2011, 3, 4)))
+    signature = user.nda_signatures.build(
+      document_version: NdaDocument::VERSION, document_sha256: NdaDocument.sha256,
+      signed_name: "Ada Lovelace", signed_at: Time.current, transcript: "I pledge.",
+      cosigner_name: "Byron Lovelace", cosigner_email: "parent@example.com", verification_state: "awaiting_cosigner"
+    )
+    signature.identity_video.attach(io: file_fixture("pledge.webm").open, filename: "pledge.webm", content_type: "video/webm")
+    signature.save!
+    with_stubbed_mail { Cosignature.invite!(signature) }
+    sent_mail.clear
+    signature
+  end
 end

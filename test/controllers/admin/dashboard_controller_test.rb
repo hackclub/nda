@@ -72,6 +72,23 @@ class Admin::DashboardControllerTest < ActionController::TestCase
     end
   end
 
+  test "offers to change the co-signer email only while a co-signature is pending" do
+    signature = create_signature(users(:one), signed_at: Time.current)
+    users(:one).update!(birthdate: Date.new(2011, 3, 4))
+    signature.update!(cosigner_name: "Byron Lovelace", cosigner_email: "parent@example.com",
+      verification_state: "awaiting_cosigner")
+    form = "form[action='#{change_cosigner_email_admin_nda_signature_path(signature)}']"
+
+    get :index, params: { query: users(:one).slack_id }
+    assert_select "#{form}[data-reason-prompt]" do
+      assert_select "input[type=email][name=cosigner_email][value='parent@example.com']"
+    end
+
+    signature.update!(verification_state: "approved", cosigner_signed_name: "Byron Lovelace", cosigner_signed_at: Time.current)
+    get :index, params: { query: users(:one).slack_id }
+    assert_select form, 0
+  end
+
   test "retries only failed Airtable sync jobs" do
     active_job = SyncSignatureToAirtableJob.new(123)
     job = SolidQueue::Job.create!(

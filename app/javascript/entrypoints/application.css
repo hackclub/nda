@@ -382,7 +382,7 @@ blockquote li + li { margin-top: 10px; }
 .admin-actions-menu summary::-webkit-details-marker { display: none; }
 .admin-actions-menu[open] > div { width: 260px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); box-shadow: 0 12px 30px #1112; }
 .admin-actions-menu form + form { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--line); }
-.admin-actions-menu input[type=text] { margin: 0 0 6px; padding: 8px 9px; font-size: 12px; }
+.admin-actions-menu input:is([type=text], [type=email]) { margin: 0 0 6px; padding: 8px 9px; font-size: 12px; }
 .menu-button { width: 100%; padding: 7px 4px; border: 0; background: none; color: var(--ink); font-size: 12px; font-weight: 750; text-align: left; cursor: pointer; }
 .danger-text { color: var(--red); }
 .empty-cell { padding: 30px !important; color: var(--muted); text-align: center; }

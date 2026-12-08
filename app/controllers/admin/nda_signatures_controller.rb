@@ -41,6 +41,29 @@ class Admin::NdaSignaturesController < ApplicationController
     redirect_to admin_root_path, notice: "Queued Airtable sync for #{@signature.user.slack_id}."
   end
 
+  def change_cosigner_email
+    email = params[:cosigner_email].to_s.strip.downcase
+    return redirect_to admin_root_path, alert: "A reason is required." if reason.blank?
+    return redirect_to admin_root_path, alert: "Enter the new co-signer email." if email.blank?
+
+    alert = @signature.with_lock do
+      problem = cosigner_email_problem(email)
+      next problem if problem
+
+      previous = @signature.cosigner_email
+      @signature.update!(cosigner_email: email)
+      audit!("change_cosigner_email", details: { "previous_cosigner_email" => previous, "cosigner_email" => email })
+      Cosignature.invite!(@signature)
+      nil
+    end
+    return redirect_to admin_root_path, alert: alert if alert
+
+    redirect_to admin_root_path,
+      notice: "Changed #{@signature.user.slack_id}'s co-signer to #{email} and sent a fresh link. The old link no longer works."
+  rescue ActiveRecord::RecordInvalid => error
+    redirect_to admin_root_path, alert: error.record.errors.full_messages.to_sentence
+  end
+
   private
 
   def approve_rejected_native
@@ -65,6 +88,17 @@ class Admin::NdaSignaturesController < ApplicationController
       SignatureCompletedJob.perform_later(@signature.id)
     end
     redirect_to admin_root_path, notice: "Approved #{@signature.user.slack_id}'s saved NDA recording."
+  end
+
+  def cosigner_email_problem(email)
+    member_addresses = [ @signature.user.email, @signature.user.verified_email ].compact.map(&:downcase)
+    if !@signature.awaiting_cosigner? || !@signature.cosignature_pending?
+      "This NDA is not waiting on a co-signer."
+    elsif email == @signature.cosigner_email
+      "That is already the co-signer email."
+    elsif email.in?(member_addresses)
+      "The co-signer email cannot be the member's own address."
+    end
   end
 
   def set_signature

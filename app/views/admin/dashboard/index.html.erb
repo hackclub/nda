@@ -111,6 +111,12 @@
                           <%= form.submit "Force approve", class: "menu-button" %>
                         <% end %>
                       <% end %>
+                      <% if current&.awaiting_cosigner? && current.cosignature_pending? %>
+                        <%= form_with url: change_cosigner_email_admin_nda_signature_path(current), method: :post, data: { confirm: "Change the co-signer email and send a fresh link to the new address? The old link stops working.", reason_prompt: "Reason for changing the co-signer" } do |form| %>
+                          <%= form.email_field :cosigner_email, value: current.cosigner_email, required: true, autocomplete: "off", aria: { label: "New co-signer email" } %>
+                          <%= form.submit "Change co-signer email and resend", class: "menu-button" %>
+                        <% end %>
+                      <% end %>
                       <% if current %>
                         <%= form_with url: reset_nda_admin_user_path(user), method: :post, data: { confirm: "Reset this current NDA? The member will be able to sign again.", reason_prompt: "Reset reason" } do |form| %>
                           <%= form.submit "Reset current NDA", class: "menu-button danger-text" %>

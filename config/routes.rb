@@ -25,6 +25,7 @@ Rails.application.routes.draw do
     post "retry_failed_airtable_jobs", to: "dashboard#retry_failed_airtable_jobs"
     resources :nda_signatures, only: %i[update destroy] do
       post :sync, on: :member
+      post :change_cosigner_email, on: :member
     end
     resources :users, only: [] do
       post :recheck_airtable, on: :member
