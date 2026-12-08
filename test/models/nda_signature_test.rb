@@ -99,4 +99,12 @@ class NdaSignatureTest < ActiveSupport::TestCase
     assert_not signature.valid?
     assert_includes signature.errors[:identity_video], "must be an MP4 or WebM video"
   end
+
+  test "tracked count counts each member once across signature versions" do
+    create_legacy_signature(users(:one), legacy_signer_email: "ada@oldmail.com")
+    create_signature(users(:one), signed_at: Time.current)
+    create_legacy_signature(users(:two), verification_state: "needs_review")
+
+    assert_equal 1, NdaSignature.tracked_count
+  end
 end

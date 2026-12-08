@@ -157,10 +157,11 @@ fields to this endpoint. Unknown IDs are `not_signed`; malformed Slack IDs (`Use
 Only `approved` imports count as signed — `needs_review` reads as `not_signed`.
 
 The README badges (`GET /api/v1/badges/:name`) are the one other unauthenticated surface, and they return
-shields.io endpoint JSON holding a single aggregate number: distinct signer addresses across approved signatures
-and the Airtable cache, or status API requests in the last 7 days. `ApiRequestDay` stores one counter per day and
-nothing about the caller. The status endpoint only bumps an in-memory counter; keep database writes off that
-request path. Never add a badge that can be narrowed to one person, and never log identifiers there.
+shields.io endpoint JSON holding a single aggregate number: members with an approved signature in this app
+(old-system Airtable signers who never signed in are left out on purpose), or status API requests in the last 7
+days. `ApiRequestDay` stores one counter per day and nothing about the caller. The status endpoint only bumps an
+in-memory counter; keep database writes off that request path. Never add a badge that can be narrowed to one
+person, and never log identifiers there.
 
 Other rules:
 

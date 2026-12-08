@@ -7,19 +7,18 @@ class Api::V1::BadgesControllerTest < ActionDispatch::IntegrationTest
     ApiRequestDay.delete_all
   end
 
-  test "counts each signer once across signatures and the airtable cache" do
+  test "counts members with an approved signature in this app" do
     create_signature(users(:one), signed_at: Time.current)
-    create_legacy_signature(users(:two), legacy_signer_email: "Grace@Example.com ")
-    [ "ada@example.com", "grace@example.com", "linus@example.com" ].each_with_index do |email, i|
-      AirtableNdaRecord.create!(airtable_record_id: "rec#{i}", email: email, normalized_email: email, signed_at: 1.year.ago)
-    end
+    create_legacy_signature(users(:two), legacy_signer_email: "grace@example.com")
+    AirtableNdaRecord.create!(airtable_record_id: "recOld", email: "linus@example.com",
+      normalized_email: "linus@example.com", signed_at: 1.year.ago)
 
     get "/api/v1/badges/ndas"
 
     assert_response :success
     assert_equal({
       "schemaVersion" => 1, "label" => "NDAs tracked", "color" => "ec3750",
-      "cacheSeconds" => 3600, "message" => "3"
+      "cacheSeconds" => 3600, "message" => "2"
     }, response.parsed_body)
   end
 

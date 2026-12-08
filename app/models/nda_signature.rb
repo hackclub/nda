@@ -37,15 +37,7 @@ class NdaSignature < ApplicationRecord
     validates :legacy_document_sha256, presence: true, format: { with: /\A[0-9a-f]{64}\z/ }
   end
 
-  def self.tracked_count
-    signed = approved.joins(:user).select(<<~SQL.squish)
-      COALESCE(LOWER(TRIM(COALESCE(nda_signatures.legacy_signer_email, users.verified_email, users.email))),
-        'user:' || users.id) AS address
-    SQL
-    connection.select_value(
-      "SELECT COUNT(*) FROM (#{signed.to_sql} UNION SELECT normalized_email FROM airtable_nda_records) AS addresses"
-    ).to_i
-  end
+  def self.tracked_count = approved.distinct.count(:user_id)
 
   def requires_cosignature? = native? && cosigner_email.present? && user&.age.to_i < 18
 
