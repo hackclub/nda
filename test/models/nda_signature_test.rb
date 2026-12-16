@@ -28,6 +28,21 @@ class NdaSignatureTest < ActiveSupport::TestCase
     assert_predicate signature, :valid?
   end
 
+  test "a signed name may include middle names between the legal first and last name" do
+    signature = create_signature(users(:one), signed_at: Time.current)
+
+    [ "Ada Lovelace", "ada king  lovelace", "Ada Augusta King Lovelace" ].each do |name|
+      signature.signed_name = name
+      assert_predicate signature, :valid?, name
+    end
+
+    [ "Ada", "Ada King", "King Lovelace", "AdaLovelace", "Adam Lovelace", "Ada King-Lovelace", "Ada Lovelace King" ].each do |name|
+      signature.signed_name = name
+      assert_not signature.valid?, name
+      assert_includes signature.errors[:signed_name], "must match the legal name you entered (Ada Lovelace)"
+    end
+  end
+
   test "a signature defaults to the in-app flow" do
     assert_predicate create_signature(users(:one), signed_at: Time.current), :native?
     assert_predicate create_signature(users(:two), signed_at: Time.current), :approved?

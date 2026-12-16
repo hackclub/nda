@@ -125,6 +125,7 @@ if (wizard) {
     let age = today.getFullYear() - birthday.getFullYear()
     if (today < new Date(today.getFullYear(), birthday.getMonth(), birthday.getDate())) age--
     const name = `${value("user[legal_first_name]")} ${value("user[legal_last_name]")}`.trim()
+    wizard.querySelector("[data-signing-name]").textContent = name && ` (${name})`
     const location = [value("user[city]"), value("user[region]"), value("user[country]")].filter(Boolean).join(", ")
     wizard.querySelector("[data-pledge-intro]").innerHTML =
       `My name is <strong>${escapeHtml(name)}</strong>. I am <strong>${age}</strong> years old. I currently live in <strong>${escapeHtml(location)}</strong>.`

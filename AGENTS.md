@@ -213,7 +213,7 @@ Other rules:
 - Pledge acceptance: token Jaccard ≥ 0.65 **and** each required concept ≥ 0.5 overlap. Keep those thresholds unless the product owner changes them.
 - Video: MP4 or WebM, ≤ 25 MB.
 - Minors (`user.age < 18`) require `cosigner_name` and `cosigner_email`.
-- `signed_name` must case-insensitively match `legal_first_name` + `legal_last_name`. Native signatures only: the video, transcript, co-signer and legal-name checks are all conditional on `signature_type == "native"`.
+- `signed_name` must case-insensitively match `legal_first_name` + `legal_last_name`, with any middle names allowed between them. Native signatures only: the video, transcript, co-signer and legal-name checks are all conditional on `signature_type == "native"`.
 - Legacy fixtures are generated at test time by `test/support/legacy_pdf_factory.rb`, which builds a real PAdES-signed PDF with a throwaway key. Never commit a real person's NDA. Pin the test certificate with `LegacyNda::CertificateAllowlist.default = LegacyPdfFactory.allowlist` and `reset!` afterwards.
 - Stub `LoopsClient.send_email` the way `test/jobs/verify_legacy_nda_import_job_test.rb` does. No live network anywhere.
 - Stub Airtable with `AirtableStub#with_airtable` (`test/support/airtable_stub.rb`). The fake parses the `filterByFormula` the code actually builds, so an unescaped or malformed filter fails the test rather than silently matching.
