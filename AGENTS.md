@@ -99,7 +99,7 @@ Tests need Postgres. They mock xAI (`XaiTranscription.call`) and do not call liv
 | `lib/tasks/flags.rake` | Vendors Twemoji flag SVGs into `app/javascript/flags` |
 | `app/models/nda_document.rb` | Canonical agreement text + SHA-256 |
 | `app/models/pledge_script.rb` | Spoken pledge text |
-| `app/javascript/entrypoints/application.js` | Wizard + public lookup |
+| `app/javascript/entrypoints/application.js` | Wizard + `/check` lookup (calls the status API) |
 | `app/javascript/entrypoints/application.css` | All UI styles |
 | `app/views/nda_signatures/show.html.erb` | Three-step form + receipt |
 | `Dockerfile` | Two-stage DHI build: Ruby 3.4-dev + Bun binary, then shell-free production UID 65532 |
@@ -112,6 +112,7 @@ Routes of interest:
 - `GET/POST /legacy_nda_import`, `POST /legacy_nda_import/challenge`
 - `POST /legacy_nda_import/lookup`, `POST /legacy_nda_import/lookup_email`
 - `GET /admin/legacy_nda_imports`, `PATCH /admin/legacy_nda_imports/:id`
+- `GET /check` (lookup page; the browser calls the status API, the server renders only the form)
 - `GET /api/v1/nda_status/:slack_id`
 - `GET /api/v1/badges/ndas`, `GET /api/v1/badges/requests`
 

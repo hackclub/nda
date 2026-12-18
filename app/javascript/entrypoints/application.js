@@ -229,18 +229,79 @@ document.querySelectorAll("[data-local-time]").forEach(element => {
 
 document.querySelector("[data-print]")?.addEventListener("click", () => window.print())
 
-const statusForm = document.querySelector("[data-status-form]")
-if (statusForm) statusForm.addEventListener("submit", async event => {
-  event.preventDefault()
-  const result = statusForm.querySelector("[data-status-result]")
-  result.hidden = false; result.textContent = "Checking…"
-  try {
-    const response = await fetch(`/api/v1/nda_status/${encodeURIComponent(statusForm.elements.slack_id.value)}`), data = await response.json()
-    if (!response.ok) throw new Error("Enter a valid Slack member ID.")
-    result.className = `lookup-result ${data.status === "signed" ? "is-signed" : "is-missing"}`
-    result.innerHTML = data.status === "signed" ? `<strong>✓ NDA signed</strong><span>Version ${data.nda_version} · ${new Date(data.signed_at).toLocaleDateString()}</span>` : `<strong>Not signed</strong><span>No active NDA was found for this Slack ID.</span>`
-  } catch (error) { result.className = "lookup-result is-missing"; result.textContent = error.message }
-})
+const statusCheck = document.querySelector("[data-status-check]")
+if (statusCheck) {
+  const input = statusCheck.elements.q, button = statusCheck.querySelector("button")
+  const result = document.querySelector("[data-status-check-result]")
+  let pending
+
+  // Accepts a member ID, @ID, a pasted mention (<@U123|name>), a Slack profile link, or an email address.
+  const parse = raw => {
+    const value = raw.trim()
+    const id = value.match(/<@([UW][A-Z0-9]{8,20})(?:\|[^>]*)?>/i) || value.match(/slack\.com\/(?:team|user)\/([UW][A-Z0-9]{8,20})\b/i) ||
+      value.match(/^([UW][A-Z0-9]{8,20})$/i) || value.match(/^@([UW][A-Z0-9]{8,20})$/)
+    if (id) return { kind: "slack", value: id[1].toUpperCase() }
+    if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)) return { kind: "email", value: value.toLowerCase() }
+    return { kind: value.startsWith("@") ? "handle" : "invalid", value }
+  }
+
+  const element = (tag, className, text) => Object.assign(document.createElement(tag), className ? { className } : {}, text ? { textContent: text } : {})
+  const show = (state, title, detail, actions = []) => {
+    const heading = element("h2", null, title), actionRow = element("div", "status-check-actions")
+    heading.prepend(element("span", "status-check-dot"))
+    actionRow.append(...actions)
+    result.className = `status-check-result is-${state}`
+    result.replaceChildren(heading, element("p", null, detail), ...(actions.length ? [ actionRow ] : []))
+    result.hidden = false
+  }
+
+  const check = async () => {
+    const query = parse(input.value)
+    history.replaceState(null, "", query.kind === "slack" ? `?q=${query.value}` : location.pathname)
+    if (query.kind === "handle") return show("error", "Use their member ID", "Slack display names can't be looked up. Open their Slack profile, choose Copy member ID from the More menu, and paste it here.")
+    if (query.kind === "invalid") return show("error", "Not a Slack ID or email", "Slack member IDs start with U or W, like U0123ABCDEF.")
+
+    pending?.abort()
+    pending = new AbortController()
+    const api = `/api/v1/nda_status/${encodeURIComponent(query.value)}`, who = query.value
+    button.disabled = true; button.textContent = "Checking…"
+    try {
+      const response = await fetch(api, { signal: pending.signal, headers: { Accept: "application/json" } })
+      if (response.status === 429) return show("error", "Too many lookups", `Wait ${response.headers.get("Retry-After") || "a second"} seconds and try again.`)
+      const data = await response.json()
+      if (response.status === 400) return show("error", "Not a Slack ID or email", "Slack member IDs start with U or W, like U0123ABCDEF.")
+      if (!response.ok) throw new Error()
+
+      const raw = Object.assign(element("a", null, "View JSON"), { href: api })
+      const actions = [ raw ]
+      if (query.kind === "slack") {
+        const copy = element("button", "link-button", "Copy link")
+        copy.type = "button"
+        copy.addEventListener("click", async () => {
+          await navigator.clipboard.writeText(location.href)
+          copy.textContent = "Copied"
+          setTimeout(() => { copy.textContent = "Copy link" }, 1500)
+        })
+        actions.push(copy)
+      }
+      if (data.status === "signed") {
+        const date = new Date(data.signed_at).toLocaleDateString(undefined, { dateStyle: "long" })
+        const where = data.signature_type === "legacy" ? "through the previous signing system" : "on this site"
+        show("signed", "NDA signed", `${who} signed version ${data.nda_version} on ${date}, ${where}.`, actions)
+      } else {
+        show("missing", "Not signed", `${who} has no approved NDA on record. The current version is ${data.nda_version}.`, actions)
+      }
+    } catch (error) {
+      if (error.name !== "AbortError") show("error", "Lookup failed", "The status API didn't answer. Try again in a moment.")
+    } finally {
+      button.disabled = false; button.textContent = "Check"
+    }
+  }
+
+  statusCheck.addEventListener("submit", event => { event.preventDefault(); check() })
+  const initial = new URLSearchParams(location.search).get("q")
+  if (initial) { input.value = initial; check() }
+}
 
 if (document.querySelector("[data-import-pending], [data-signature-processing]")) setTimeout(() => window.location.reload(), 3000)
 

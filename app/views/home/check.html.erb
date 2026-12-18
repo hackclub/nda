@@ -1,0 +1,20 @@
+<% content_for :title, "Check an NDA · Hack Club NDA" %>
+<% content_for :body_class, "check-page" %>
+
+<section class="status-check">
+  <h1>Check an NDA</h1>
+  <p class="lede">See whether a Hack Club member has signed. Paste a Slack member ID, a mention or profile link, or an email address.</p>
+
+  <form class="status-check-form" action="<%= check_path %>" method="get" data-status-check>
+    <label for="status-check-query" class="sr-only">Slack member ID or email</label>
+    <div class="status-check-row">
+      <input id="status-check-query" name="q" type="text" placeholder="U0123ABCDEF" required autofocus
+        autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="button button-primary" type="submit">Check</button>
+    </div>
+  </form>
+
+  <div class="status-check-result" data-status-check-result role="status" aria-live="polite" hidden></div>
+  <noscript><p class="status-check-note">This page needs JavaScript. Without it, open <code>/api/v1/nda_status/U0123ABCDEF</code> directly.</p></noscript>
+  <p class="status-check-note">Looks up the <%= link_to "public status API", api_v1_docs_path %>.</p>
+</section>

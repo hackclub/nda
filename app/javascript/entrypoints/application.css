@@ -207,6 +207,25 @@ blockquote li + li { margin-top: 10px; }
 .minimal-home-button:hover { background: var(--red-dark); }
 .minimal-home-api { margin-top: auto; padding-top: 80px; color: #777a85; font-size: 13px; }
 
+.status-check { width: min(100%, 900px); margin: 0 auto; padding: 10vh 28px 0; }
+.status-check > * { max-width: 700px; }
+.status-check h1 { margin: 0 0 18px; font-size: clamp(44px, 7vw, 64px); line-height: 1; letter-spacing: -.055em; }
+.status-check .lede { margin-bottom: 32px; font-size: 17px; }
+.status-check-row { display: flex; gap: 10px; }
+.status-check-row input { min-width: 0; flex: 1; margin-top: 0; padding: 13px 15px; font-size: 17px; }
+.status-check-row .button { min-width: 112px; }
+.status-check-row .button:disabled { opacity: .7; cursor: progress; }
+.status-check-result { margin-top: 24px; padding: 22px 24px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.status-check-result h2 { margin: 0 0 6px; display: flex; align-items: center; gap: 10px; font-size: 21px; }
+.status-check-result p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+.status-check-dot { width: 10px; height: 10px; flex: 0 0 auto; border-radius: 50%; background: var(--muted); }
+.status-check-result.is-signed .status-check-dot { background: var(--green); }
+.status-check-result.is-missing .status-check-dot { background: var(--red); }
+.status-check-actions { margin-top: 14px; display: flex; align-items: center; gap: 18px; font-size: 13px; font-weight: 700; }
+.status-check-actions .link-button { padding: 0; font-size: inherit; text-decoration: underline; }
+.status-check-note { margin: 28px 0 0; color: #777a85; font-size: 13px; }
+.status-check-note code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
 .docs-page .site-header, .docs-page .site-footer { max-width: 1200px; }
 .docs-page .site-footer, .admin-page .site-footer { margin-top: 0; }
 .docs-shell { width: min(100%, 1200px); margin: 0 auto 100px; padding: 64px 28px 0; }
@@ -272,7 +291,7 @@ blockquote li + li { margin-top: 10px; }
   .contract { background: var(--paper); color: #e8e5eb; }
   .signature-line { border-color: #5a5661; }
   .minimal-home p { color: #d7d4dc; }
-  .minimal-home-api, .site-footer { color: var(--muted); }
+  .minimal-home-api, .site-footer, .status-check-note { color: var(--muted); }
   .http-method { background: #183a30; color: #8fe3c1; }
   .docs-endpoint p code, .docs-section p code { background: #2d2b32; }
   .admin-override { border-color: #6f5a24; background: #332d1d; }
@@ -293,6 +312,8 @@ blockquote li + li { margin-top: 10px; }
   .receipt { margin-top: 42px; }
   .receipt dl div, .receipt-details div, .cosign-summary div { grid-template-columns: 1fr; gap: 4px; }
   .minimal-home { padding-left: 24px; padding-right: 24px; }
+  .status-check { padding: 42px 20px 0; }
+  .status-check-row .button { min-width: 0; }
   .docs-shell { padding: 42px 20px 0; }
   .docs-header { margin-bottom: 36px; align-items: flex-start; flex-direction: column; gap: 22px; }
   .docs-header h1 { font-size: 40px; }

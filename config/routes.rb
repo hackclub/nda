@@ -1,5 +1,6 @@
 Rails.application.routes.draw do
   root "home#index"
+  get "/check", to: "home#check", as: :check
 
   get "/auth/hack_club", to: "sessions#new", as: :login
   get "/auth/hack_club/callback", to: "sessions#callback", as: :oauth_callback
