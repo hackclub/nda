@@ -10,7 +10,7 @@ The agreement in `app/models/nda_document.rb` is based on the Hack Club Contribu
 
 ## Stack
 
-- Ruby 3.4.13 (`/.ruby-version`), Rails 8.1, Minitest
+- Ruby 4.0.10 (`/.ruby-version`), Rails 8.1, Minitest
 - PostgreSQL 18
 - Vite + vanilla JS/CSS via `vite_rails` (no React, no importmap, no Tailwind in the frontend pipeline)
 - `countries` gem for the ISO 3166-1 list; Twemoji flag SVGs vendored, not installed from npm
@@ -19,7 +19,7 @@ The agreement in `app/models/nda_document.rb` is based on the Hack Club Contribu
 - Active Storage (disk in development, Cloudflare R2 with SSE-C in production)
 - Airtable holds the old signing system's NDA records and stays the shared source of truth (`AIRTABLE_TOKEN`, `AIRTABLE_BASE_ID`, `AIRTABLE_TABLE_ID`)
 - Solid Queue for two recurring jobs (finished-job cleanup and the hourly Airtable cache refresh), with its tables in the primary database and its supervisor inside Puma (`SOLID_QUEUE_IN_PUMA`). No Solid Cache or Solid Cable; production caches in-process.
-- Docker Hardened Images for Ruby 3.4 and Bun 1.x (floating tags, not digest-pinned)
+- Docker Hardened Images for Ruby 4.0 and Bun 1.x (floating tags, not digest-pinned)
 
 ## Commands
 
@@ -102,7 +102,7 @@ Tests need Postgres. They mock xAI (`XaiTranscription.call`) and do not call liv
 | `app/javascript/entrypoints/application.js` | Wizard + `/check` lookup (calls the status API) |
 | `app/javascript/entrypoints/application.css` | All UI styles |
 | `app/views/nda_signatures/show.html.erb` | Three-step form + receipt |
-| `Dockerfile` | Two-stage DHI build: Ruby 3.4-dev + Bun binary, then shell-free production UID 65532 |
+| `Dockerfile` | Two-stage DHI build: Ruby 4.0-dev + Bun binary, then shell-free production UID 65532 |
 | `compose.yml` | Postgres 18, Rails `build` target, Bun Vite |
 
 Routes of interest:
@@ -135,7 +135,7 @@ Routes of interest:
   that needs a subprocess cannot run there. It uses the built-in Type 1 faces deliberately: they need no embedding
   and keep the text extractable, which is the same reason the print stylesheet forces a serif family. An embedded
   TrueType font would also work, but check `LegacyNda::ContentMatch` still passes on the output before swapping.
-- Keep the Dockerfile at two stages (`build` then `production`). Bring Bun in with `COPY --from=dhi.io/bun:1-debian13-dev`, not a third `FROM`. Keep DHI floating tags (`dhi.io/ruby:3.4-dev`, `dhi.io/ruby:3.4`, `dhi.io/bun:1-debian13-dev`). Do not re-add digest pins or switch to unhardened `ruby:` / `oven/bun` images.
+- Keep the Dockerfile at two stages (`build` then `production`). Bring Bun in with `COPY --from=dhi.io/bun:1-debian13-dev`, not a third `FROM`. Keep DHI floating tags (`dhi.io/ruby:4.0-dev`, `dhi.io/ruby:4.0`, `dhi.io/bun:1-debian13-dev`). Do not re-add digest pins or switch to unhardened `ruby:` / `oven/bun` images.
 - Production runtime is shell-free. `bin/docker-entrypoint` and `HEALTHCHECK` must keep working without `/bin/sh` (they already exec via Ruby).
 - Orchard pulls `dhi.io` with `DHI_USERNAME` + `DHI_TOKEN` (or `DOCKER_AUTH_CONFIG`) set as app secrets. Those keys are builder pull auth, not Rails runtime.
 - Schema changes go through migrations. Do not edit `db/schema.rb` by hand. Solid Queue's tables are a normal migration in `db/migrate`, not a second database: pointing several database.yml entries at one `DATABASE_URL` makes `db:prepare` skip creating their tables.
@@ -231,5 +231,5 @@ Other rules:
 
 - Do not commit secrets, NDA PDFs of real people, or production credentials.
 - Do not “fix” the legal text without a version bump and an explicit request.
-- Do not replace Bun with npm/yarn, Ruby 3.4.13 with another series, or Postgres 18 with another major.
+- Do not replace Bun with npm/yarn, Ruby 4.0.10 with another series, or Postgres 18 with another major.
 - Do not add a second source of agent instructions. Edit this file; `CLAUDE.md` is a symlink to it.

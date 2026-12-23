@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
-ARG RUBY_DEV_IMAGE=dhi.io/ruby:3.4-dev
-ARG RUBY_RUNTIME_IMAGE=dhi.io/ruby:3.4
+ARG RUBY_DEV_IMAGE=dhi.io/ruby:4.0-dev
+ARG RUBY_RUNTIME_IMAGE=dhi.io/ruby:4.0
 
 FROM ${RUBY_DEV_IMAGE} AS build
 USER root
@@ -35,7 +35,7 @@ ENV SOLID_QUEUE_IN_PUMA=true \
     BUNDLE_DEPLOYMENT=1 \
     BUNDLE_PATH=/usr/local/bundle \
     BUNDLE_WITHOUT=development:test \
-    PATH=/usr/local/bundle/ruby/3.4.0/bin:/usr/local/bundle/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    PATH=/usr/local/bundle/ruby/4.0.0/bin:/usr/local/bundle/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 COPY --chown=65532:65532 --from=build /usr/local/bundle /usr/local/bundle
 COPY --chown=65532:65532 --from=build /rails /rails
 USER 65532:65532
