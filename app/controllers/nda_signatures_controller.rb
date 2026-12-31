@@ -1,5 +1,7 @@
 class NdaSignaturesController < ApplicationController
   before_action :require_login
+  rate_limit to: 5, within: 1.day, only: :change_cosigner_email, by: -> { current_user.id },
+    with: -> { redirect_to nda_signature_path, alert: "You've changed your co-signer's email too many times today. Try again tomorrow." }
 
   def show
     if request.xhr?
@@ -51,6 +53,19 @@ class NdaSignaturesController < ApplicationController
 
     Cosignature.invite!(signature)
     redirect_to nda_signature_path, notice: "Sent a fresh link to #{signature.cosigner_email}."
+  end
+
+  def change_cosigner_email
+    signature = current_user.signature_for_current_version
+    return redirect_to nda_signature_path unless signature
+
+    Cosignature.change_email!(signature, params[:cosigner_email])
+    redirect_to nda_signature_path,
+      notice: "Sent a new link to #{signature.cosigner_email}. The old link no longer works."
+  rescue Cosignature::ChangeRefused => error
+    redirect_to nda_signature_path, alert: error.message
+  rescue ActiveRecord::RecordInvalid => error
+    redirect_to nda_signature_path, alert: error.record.errors.full_messages.to_sentence
   end
 
   def retry

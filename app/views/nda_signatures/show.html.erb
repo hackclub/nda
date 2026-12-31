@@ -53,6 +53,14 @@
       <p class="recorder-note">Nothing shows as signed until they do. We just sent the link, so give it a couple
         of minutes to turn up and check their spam folder.</p>
     <% end %>
+    <details class="change-cosigner">
+      <summary>Wrong email address?</summary>
+      <%= form_with url: change_cosigner_email_nda_signature_path do |form| %>
+        <label>Your co-signer's correct email
+          <%= form.email_field :cosigner_email, required: true, maxlength: 254, autocomplete: "off" %></label>
+        <%= form.submit "Update email and send a new link", class: "button button-primary" %>
+      <% end %>
+    </details>
     <%= render "document", css: "print-contract", signature: @signature %>
   </section>
 <% elsif @signature %>

@@ -147,6 +147,9 @@ blockquote li + li { margin-top: 10px; }
 .recorder-note { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
 .recorder-note a { color: var(--ink); font-weight: 700; }
 .inline-link { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.change-cosigner { margin: 12px 0 28px; }
+.change-cosigner summary { width: fit-content; font-size: 13px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.change-cosigner form { max-width: 420px; margin-top: 16px; }
 .validation-note { margin-top: 16px; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .validation-note span { margin-right: 6px; color: var(--red); }
 .admin-override { margin: 24px 0; padding: 18px 20px; border: 1px solid #d6a72c; border-radius: 8px; background: #fff8df; }

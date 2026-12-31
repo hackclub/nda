@@ -299,4 +299,56 @@ class NdaSignaturesControllerMinorTest < ActionController::TestCase
     with_stubbed_mail { post :resend_cosigner_invite }
     assert_not_equal first, signature.reload.cosigner_token_digest
   end
+
+  test "a minor can correct the co-signer email themselves" do
+    signature = submit_as_minor_awaiting_cosigner
+    old_digest = signature.cosigner_token_digest
+
+    get :show
+    assert_select "form[action=?] input[name=cosigner_email]", change_cosigner_email_nda_signature_path
+
+    with_stubbed_mail { post :change_cosigner_email, params: { cosigner_email: " Guardian@Example.com " } }
+
+    assert_redirected_to nda_signature_path
+    signature.reload
+    assert_equal "guardian@example.com", signature.cosigner_email
+    assert_predicate signature, :awaiting_cosigner?
+    assert_not_equal old_digest, signature.cosigner_token_digest
+    assert_equal [ "guardian@example.com" ], sent_mail_for(:cosign_request).map { _1[:to] }
+  end
+
+  test "refuses a blank, unchanged, invalid or own address as the new co-signer email" do
+    signature = submit_as_minor_awaiting_cosigner
+
+    [ "", "parent@example.com", "not-an-email", signature.user.email ].each do |email|
+      with_stubbed_mail { post :change_cosigner_email, params: { cosigner_email: email } }
+      assert_predicate flash[:alert], :present?
+      assert_equal "parent@example.com", signature.reload.cosigner_email
+    end
+    assert_empty sent_mail_for(:cosign_request)
+  end
+
+  test "the co-signer email is fixed before verification and after the guardian signs" do
+    signature = submit_as_minor
+    signature.user.reload
+    post :change_cosigner_email, params: { cosigner_email: "guardian@example.com" }
+    assert_equal "parent@example.com", signature.reload.cosigner_email
+
+    signature.update!(verification_state: "approved", transcript: "I pledge.",
+      cosigner_signed_name: "Byron Lovelace", cosigner_signed_at: Time.current)
+    post :change_cosigner_email, params: { cosigner_email: "guardian@example.com" }
+    assert_equal "parent@example.com", signature.reload.cosigner_email
+  end
+
+  private
+
+  def submit_as_minor_awaiting_cosigner
+    signature = submit_as_minor
+    @request.env.delete("CONTENT_TYPE")
+    signature.user.reload
+    signature.update!(verification_state: "awaiting_cosigner", transcript: "I pledge.")
+    with_stubbed_mail { Cosignature.invite!(signature) }
+    sent_mail.clear
+    signature
+  end
 end

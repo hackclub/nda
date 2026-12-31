@@ -109,6 +109,7 @@ Routes of interest:
 
 - `GET /auth/hack_club` / `GET /auth/hack_club/callback` / `DELETE /logout`
 - `GET/POST /nda_signature`, `GET /nda_signature.pdf`
+- `POST /nda_signature/resend_cosigner_invite`, `POST /nda_signature/change_cosigner_email`
 - `GET/POST /legacy_nda_import`, `POST /legacy_nda_import/challenge`
 - `POST /legacy_nda_import/lookup`, `POST /legacy_nda_import/lookup_email`
 - `GET /admin/legacy_nda_imports`, `PATCH /admin/legacy_nda_imports/:id`

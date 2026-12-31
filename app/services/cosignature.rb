@@ -5,6 +5,7 @@ class Cosignature
 
   class AlreadySigned < StandardError; end
   class InvalidToken < StandardError; end
+  class ChangeRefused < StandardError; end
 
   class << self
     def invite!(signature)
@@ -18,6 +19,19 @@ class Cosignature
       )
       deliver_invitation(signature, token)
       signature
+    end
+
+    def change_email!(signature, email)
+      email = email.to_s.strip.downcase
+      signature.with_lock do
+        problem = change_problem(signature, email)
+        raise ChangeRefused, problem if problem
+
+        previous = signature.cosigner_email
+        signature.update!(cosigner_email: email)
+        yield previous if block_given?
+        invite!(signature)
+      end
     end
 
     def resendable?(signature)
@@ -55,6 +69,19 @@ class Cosignature
     def digest(token) = OpenSSL::HMAC.hexdigest("SHA256", key, token.to_s)
 
     private
+
+    def change_problem(signature, email)
+      member_addresses = [ signature.user.email, signature.user.verified_email ].compact.map(&:downcase)
+      if !signature.awaiting_cosigner? || !signature.cosignature_pending?
+        "This NDA is not waiting on a co-signer."
+      elsif email.blank?
+        "Enter the new co-signer email."
+      elsif email == signature.cosigner_email
+        "That is already the co-signer email."
+      elsif email.in?(member_addresses)
+        "The co-signer email cannot be the member's own address."
+      end
+    end
 
     def valid_token?(signature, token)
       signature.awaiting_cosigner? && signature.cosigner_token_expires_at&.future? &&

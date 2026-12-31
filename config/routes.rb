@@ -8,6 +8,7 @@ Rails.application.routes.draw do
 
   resource :nda_signature, only: %i[show create] do
     post :resend_cosigner_invite
+    post :change_cosigner_email
     delete :retry
   end
   resource :legacy_nda_import, only: %i[show create] do
