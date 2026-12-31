@@ -8,7 +8,7 @@ gem "vite_rails"
 gem "json", "~> 3.3"
 gem "multipart-post"
 gem "countries", "~> 8.1"
-gem "pdf-reader", "~> 2.14"
+gem "pdf-reader", "~> 2.18"
 gem "prawn", "~> 2.5"
 gem "aws-sdk-s3", require: false
 gem "tzinfo-data"
